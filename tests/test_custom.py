@@ -117,3 +117,15 @@ def test_explain_and_axis_variant():
     tv = c.ScreenSnapshot(960, 540, device="tv")
     assert "rules=['tv']" in s.explain(tv)
     assert s.with_axis("width").id == "tvSafe@width" and s.with_axis("width") is s.with_axis("width")
+
+
+def test_deep_nesting_is_a_value_error():
+    phone = c.ScreenSnapshot(411, 891)
+    assert c.scaling_formula("(" * 50 + "base" + ")" * 50).resolve(phone).scale(16) == 16
+    assert c.scaling_formula("base" + " + 1" * 200).resolve(phone).scale(16) == 216
+    for formula in ("(" * 5000 + "base" + ")" * 5000, "-" * 5000 + "base", "base" + " + 1" * 5000,
+                    "1 ? " * 5000 + "base", "1 ^ " * 5000 + "base"):
+        with pytest.raises(ValueError):
+            c.scaling_formula(formula)
+    with pytest.raises(ValueError):
+        c.decode_strategies('{"id":"s","notes":' + "[" * 5000 + "]" * 5000 + "}")

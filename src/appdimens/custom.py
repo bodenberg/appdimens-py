@@ -18,6 +18,7 @@ strategy's font-scale policy (like Android ``scaleSpDp``), ``csp_px`` → text p
 
 import json as _json
 import math
+import re as _re
 import threading
 
 from ._core import UiModeType
@@ -297,9 +298,15 @@ class _Node(object):
         return lambda env: f(a(env), b(env))
 
 
+_MAX_NESTING = 64
+_MAX_OPERATORS = 300
+
+
 class _Parser(object):
     def __init__(self, src, allowed):
         self.src, self.allowed, self.i = src, allowed, 0
+        self.nesting = 0
+        self.operators = 0
 
     def fail(self, msg):
         raise ValueError('Invalid expression at %d: %s in "%s"' % (self.i, msg, self.src))
@@ -327,41 +334,56 @@ class _Parser(object):
             self.fail("unexpected '%s'" % self.src[self.i])
         return n
 
+    def nested(self, rule):
+        """Bounds the recursion: a formula from remote JSON must not overflow the stack."""
+        self.nesting += 1
+        if self.nesting > _MAX_NESTING:
+            self.fail("nested more than %d levels" % _MAX_NESTING)
+        n = rule()
+        self.nesting -= 1
+        return n
+
+    def binary(self, op, a, b):
+        self.operators += 1
+        if self.operators > _MAX_OPERATORS:
+            self.fail("more than %d operators" % _MAX_OPERATORS)
+        return _Node("bin", op, (a, b))
+
     def ternary(self):
         c = self.or_()
         if not self.eat("?"):
             return c
-        a = self.ternary()
+        a = self.nested(self.ternary)
         if not self.eat(":"):
             self.fail("expected ':'")
-        return _Node("ternary", None, (c, a, self.ternary()))
+        return _Node("ternary", None, (c, a, self.nested(self.ternary)))
 
     def or_(self):
         n = self.and_()
         while self.eat("||"):
-            n = _Node("bin", "||", (n, self.and_()))
+            n = self.binary("||", n, self.and_())
         return n
 
     def and_(self):
         n = self.cmp()
         while self.eat("&&"):
-            n = _Node("bin", "&&", (n, self.cmp()))
+            n = self.binary("&&", n, self.cmp())
         return n
 
     def cmp(self):
         n = self.add()
         for op in ("==", "!=", "<=", ">=", "<", ">"):
             if self.eat(op):
-                return _Node("bin", op, (n, self.add()))
+                return self.binary(op, n, self.add())
         return n
 
     def add(self):
         n = self.mul()
         while True:
             if self.eat("+"):
-                n = _Node("bin", "+", (n, self.mul()))
+                n = self.binary("+", n, self.mul())
             elif self.eat("-"):
-                n = _Node("bin", "-", (n, self.mul()))
+                n = self.binary("-", n, self.mul())
             else:
                 return n
 
@@ -369,28 +391,28 @@ class _Parser(object):
         n = self.unary()
         while True:
             if self.eat("*"):
-                n = _Node("bin", "*", (n, self.unary()))
+                n = self.binary("*", n, self.unary())
             elif self.eat("/"):
-                n = _Node("bin", "/", (n, self.unary()))
+                n = self.binary("/", n, self.unary())
             elif self.eat("%"):
-                n = _Node("bin", "%", (n, self.unary()))
+                n = self.binary("%", n, self.unary())
             else:
                 return n
 
     def unary(self):
         if self.eat("-"):
-            return _Node("neg", None, (self.unary(),))
+            return _Node("neg", None, (self.nested(self.unary),))
         if self.eat("+"):
-            return self.unary()
+            return self.nested(self.unary)
         if self.peek_is("!") and not self.peek_is("!="):
             self.eat("!")
-            return _Node("not", None, (self.unary(),))
+            return _Node("not", None, (self.nested(self.unary),))
         return self.power()
 
     def power(self):
         n = self.primary()
         if self.eat("^"):
-            return _Node("bin", "^", (n, self.unary()))
+            return self.binary("^", n, self.nested(self.unary))
         return n
 
     def primary(self):
@@ -401,7 +423,7 @@ class _Parser(object):
         c = s[self.i]
         if c == "(":
             self.i += 1
-            n = self.ternary()
+            n = self.nested(self.ternary)
             if not self.eat(")"):
                 self.fail("expected ')'")
             return n
@@ -428,7 +450,7 @@ class _Parser(object):
         args = []
         if not self.eat(")"):
             while True:
-                args.append(self.ternary())
+                args.append(self.nested(self.ternary))
                 if not self.eat(","):
                     break
             if not self.eat(")"):
@@ -1219,9 +1241,27 @@ def _read_config(o, parent, path):
     return cfg.copy(**kw)
 
 
+_MAX_JSON_DEPTH = 64
+
+
+def _check_depth(text):
+    """Remote JSON nested without end is refused with a normal error, not a RecursionError."""
+    depth = 0
+    for token in _re.findall(r'"(?:[^"\\]|\\.)*"|[\[{\]}]', text):
+        if token in "[{":
+            depth += 1
+            if depth > _MAX_JSON_DEPTH:
+                raise ValueError("JSON nested more than %d levels" % _MAX_JSON_DEPTH)
+        elif token in "]}":
+            depth -= 1
+
+
 def decode_strategies(text_or_obj, lookup=None):
     """Parses a document → ``(strategies: dict, default_id)`` without registering anything."""
-    root = _json.loads(text_or_obj) if isinstance(text_or_obj, str) else text_or_obj
+    root = text_or_obj
+    if isinstance(root, str):
+        _check_depth(root)
+        root = _json.loads(root)
     lookup = lookup or get_scaling_strategy
     default_id = None
     if isinstance(root, dict):

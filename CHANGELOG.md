@@ -7,6 +7,8 @@
   rules per device / size / orientation / multi-window, the shared JSON document (`load_scaling_strategies`,
   `export_scaling_strategies`), built-ins and presets; `cdp`, `cdp_px`, `csp`, `csp_px`, `csp_units`.
   Reproduces the cross-platform 540-case fixture.
+- **Fix:** formulas and JSON documents nested without end are refused with the normal error 
+  (more than 64 levels, or 300 operators in a formula). They raised `RecursionError`.
 
 ## 3.2.0 — first release
 
