@@ -1,8 +1,22 @@
 name: ci
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per change: a branch with a pull request used to run everything twice, and macOS runners are scarce.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -13,8 +27,8 @@ jobs:
         include:
           - { os: ubuntu-22.04, python: "3.8" }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "${{ matrix.python }}" }
       - run: pip install pytest
       - run: python -m pytest -q
@@ -22,9 +36,10 @@ jobs:
       - run: python scripts/build_blender_addon.py
   blender-real:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.11" }
       - run: pip install bpy pytest
       - run: python -c "import sys; sys.path[:0]=['src','blender']; import bpy, appdimens_blender as a; a.register(); a.unregister(); print('blender', bpy.app.version_string, 'ok')"
