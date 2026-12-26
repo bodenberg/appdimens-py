@@ -1,30 +1,72 @@
 name: ci
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per change: a branch with a pull request used to run everything twice, and macOS runners are scarce.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
         python: ["3.8", "3.11", "3.13", "pypy3.10"]
         exclude:
           - { os: ubuntu-latest, python: "3.8" }   # not built for Ubuntu 24.04 runners
         include:
           - { os: ubuntu-22.04, python: "3.8" }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "${{ matrix.python }}" }
       - run: pip install pytest
       - run: python -m pytest -q
       - run: python scripts/bench.py
       - run: python scripts/build_blender_addon.py
+  # One Mac runs every version in turn: a job for each asked for four, and GitHub cancels jobs that wait too long for one.
+  macos:
+    name: test (macos-latest, every version)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: |
+            3.8
+            3.11
+            3.13
+            pypy3.10
+      - name: tests, benchmark and Blender add-on in every version
+        run: |
+          failed=""
+          for python in python3.8 python3.11 python3.13 pypy3.10; do
+            echo "::group::$python"
+            "$python" --version &&
+              "$python" -m pip install pytest &&
+              "$python" -m pytest -q &&
+              "$python" scripts/bench.py &&
+              "$python" scripts/build_blender_addon.py || failed="$failed $python"
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then echo "::error::failed in:$failed"; exit 1; fi
   blender-real:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.11" }
       - run: pip install bpy pytest
       - run: python -c "import sys; sys.path[:0]=['src','blender']; import bpy, appdimens_blender as a; a.register(); a.unregister(); print('blender', bpy.app.version_string, 'ok')"
