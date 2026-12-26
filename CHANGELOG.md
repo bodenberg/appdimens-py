@@ -7,6 +7,8 @@
   rules per device / size / orientation / multi-window, the shared JSON document (`load_scaling_strategies`,
   `export_scaling_strategies`), built-ins and presets; `cdp`, `cdp_px`, `csp`, `csp_px`, `csp_units`.
   Reproduces the cross-platform 540-case fixture.
+- `examples/gallery.py`: a complete example app in Tkinter, with every feature on a screen you choose. It replaces
+  `tk_demo.py`. The PySide6 and pygame examples now follow later resizes and are opened by the tests.
 
 ## 3.2.0 — first release
 
