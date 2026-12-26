@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
         python: ["3.8", "3.11", "3.13", "pypy3.10"]
         exclude:
           - { os: ubuntu-latest, python: "3.8" }   # not built for Ubuntu 24.04 runners
@@ -34,6 +34,33 @@ jobs:
       - run: python -m pytest -q
       - run: python scripts/bench.py
       - run: python scripts/build_blender_addon.py
+  # One Mac runs every version in turn: a job for each asked for four, and GitHub cancels jobs that wait too long for one.
+  macos:
+    name: test (macos-latest, every version)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: |
+            3.8
+            3.11
+            3.13
+            pypy3.10
+      - name: tests, benchmark and Blender add-on in every version
+        run: |
+          failed=""
+          for python in python3.8 python3.11 python3.13 pypy3.10; do
+            echo "::group::$python"
+            "$python" --version &&
+              "$python" -m pip install pytest &&
+              "$python" -m pytest -q &&
+              "$python" scripts/bench.py &&
+              "$python" scripts/build_blender_addon.py || failed="$failed $python"
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then echo "::error::failed in:$failed"; exit 1; fi
   blender-real:
     runs-on: ubuntu-latest
     timeout-minutes: 15
