@@ -20,8 +20,10 @@ Part of the [AppDimens family](https://github.com/bodenberg/appdimens) — same 
 ## Install
 
 ```bash
-pip install appdimens
+pip install git+https://github.com/bodenberg/appdimens-py
 ```
+
+(The package is not on PyPI yet; after the first release, `pip install appdimens` is enough.)
 
 Zero dependencies, pure Python, CPython 3.7+ (the oldest Python shipped by Blender 2.8x) and PyPy.
 
@@ -66,7 +68,7 @@ TV, watch, split window), with any font size: a real screen, the 12 strategies, 
 (JSON, code and a formula you type), resize and physical units. It needs only Tkinter:
 
 ```bash
-pip install appdimens
+pip install git+https://github.com/bodenberg/appdimens-py
 python examples/gallery.py
 ```
 
@@ -176,6 +178,10 @@ Same token names and the same math on every platform — [hub](https://github.co
 | LVGL 8/9 — MCUs, embedded Linux | [appdimens-lvgl](https://github.com/bodenberg/appdimens-lvgl) | `lv_ad_sdp(16)` |
 | Roku — BrightScript / SceneGraph | [appdimens-roku](https://github.com/bodenberg/appdimens-roku) | `sdp(16)` · `ad.sdp(16)` |
 | Python — Tkinter, Qt, Kivy, pygame, Blender | **appdimens-py** (this repository) | `ad.sdp(16)` |
+| PHP — Laravel, Symfony, WordPress | [appdimens-php](https://github.com/bodenberg/appdimens-php) | `$d->sdp(16)` · `16sdp` |
+| Rust — egui, iced, Slint, Bevy, embedded | [appdimens-rust](https://github.com/bodenberg/appdimens-rust) | `d.sdp(16.0)` |
+| HarmonyOS — ArkTS, ArkUI | [appdimens-harmonyos](https://github.com/bodenberg/appdimens-harmonyos) | `sdp(16)` |
+| Go — Fyne, Gio, Ebitengine | [appdimens-go](https://github.com/bodenberg/appdimens-go) | `d.Sdp(16)` |
 | Games — Unity, Unreal, Godot, C/C++, .NET, Android | [appdimens-games](https://github.com/bodenberg/appdimens-games) | `64f.ASdp()` · `AppDimens.asdp(64)` · `appdimens::asdp(64)` |
 
 <!-- appdimens-family:end -->
@@ -183,7 +189,7 @@ Same token names and the same math on every platform — [hub](https://github.co
 ## 🇧🇷 Resumo em português
 
 **AppDimens para Python** ajusta tamanhos (espaçamentos, fontes, ícones) ao tamanho da janela e à densidade da tela.
-Instale com `pip install appdimens`, chame `follow(janela)` uma vez (os tamanhos passam a acompanhar a janela sozinhos), troque `16` por `ad.sdp(16)` e `14` (texto) por `ad.ssp(14)`. Funciona com
+Instale com `pip install git+https://github.com/bodenberg/appdimens-py` (ainda não está no PyPI), chame `follow(janela)` uma vez (os tamanhos passam a acompanhar a janela sozinhos), troque `16` por `ad.sdp(16)` e `14` (texto) por `ad.ssp(14)`. Funciona com
 Tkinter, Qt (PySide/PyQt), Kivy, pygame, pyglet, wxPython, Dear PyGui, Panda3D e **Blender** (add-on incluído, 2.80 →
 4.x, com painel, operador para ajustar textos à resolução de render e API para outros add-ons). Mesmos nomes e
 mesma matemática de toda a família AppDimens. O aplicativo completo de exemplo é
