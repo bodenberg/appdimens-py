@@ -69,6 +69,21 @@ def test_metrics_immutable_and_sanitised():
     assert Dimens(m).sdp(10) == pytest.approx(10.0)  # falls back to the reference
 
 
+def test_replace_keeps_what_was_given():
+    m = DimenMetrics(400, 800, smallest_width=600, dpi=420, density=2.0, orientation=ad.Orientation.LANDSCAPE)
+    assert (m.replace(font_scale=1.3).smallest_width, m.replace(font_scale=1.3).dpi) == (600, 420)
+    assert m.replace(font_scale=1.3).orientation == ad.Orientation.LANDSCAPE
+    wide = m.replace(width=500).replace(height=900)
+    assert (wide.smallest_width, wide.dpi, wide.is_portrait) == (600, 420, True)
+    assert m.replace(smallest_width=None).smallest_width == 400
+    # Derived values are derived again.
+    d = DimenMetrics(400, 800, density=2.0).replace(width=300, density=3.0)
+    assert (d.smallest_width, d.dpi) == (300, 480)
+    scope = Dimens(DimenMetrics(400, 800, smallest_width=600, dpi=420))
+    scope.update(width=300)
+    assert (scope.metrics.smallest_width, scope.metrics.dpi) == (600, 420)
+
+
 def test_custom_k_and_resolve():
     d = Dimens(DimenMetrics(width=600, height=1600))
     assert d.resolve(10, aspect_ratio=True, k=0.0) == pytest.approx(10 * (1 + 300 * 0.1 / 30))
