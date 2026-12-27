@@ -3,6 +3,7 @@
 > AppDimens for Python 3.7+ (CPython, PyPy) and Blender 2.80 → 4.x. Responsive sizes with the family tokens (`sdp`, `hdp`, `wdp`, `ssp`, `sem`, strategy prefixes `a p pw f i log dg pr ft fl d`, flags `a i ia`, inverters `Ph Lh Pw Lw`, `Px`). Zero dependencies. Version 3.2.0. PyPI `appdimens`.
 
 - [README](README.md): install, tokens, scopes, adapters, Blender, performance
+- Follow the window without passing a size: `from appdimens.integrations import follow; follow(window)`
 - [Integrations](docs/INTEGRATIONS.md): Tkinter, Qt for Python, Kivy, pygame, pyglet/arcade, wxPython, Dear PyGui, Panda3D, Blender
 - [Blender](docs/BLENDER.md): add-on, UI vs render snapshots, Fit Text to Render
 - [Skill](skills/appdimens-py/SKILL.md)

@@ -28,9 +28,12 @@ Zero dependencies, pure Python, CPython 3.7+ (the oldest Python shipped by Blend
 ## First line of code
 
 ```python
+import tkinter
 import appdimens as ad
+from appdimens.integrations import follow
 
-ad.update(width=411, height=914, density=2.625)   # or one of the adapters below
+root = tkinter.Tk()
+follow(root)    # or a window of Qt, wx, pyglet… From here on the sizes follow it by themselves
 
 ad.sdp(16)      # 21.92  — spacing that follows the smallest side
 ad.ssp(14)      # text, follows the user's font scale
@@ -56,20 +59,42 @@ win.add_listener(lambda m: relayout())   # called on every real change (no-op up
 
 A scope publishes one immutable tuple per update, so reads are lock-free and thread-safe.
 
+## Example app
+
+[`examples/gallery.py`](examples/gallery.py) shows the whole library on a screen you choose (this window, phone, tablet,
+TV, watch, split window), with any font size: a real screen, the 12 strategies, conditions, text, your own strategies
+(JSON, code and a formula you type), resize and physical units. It needs only Tkinter:
+
+```bash
+pip install appdimens
+python examples/gallery.py
+```
+
+`examples/` also has short starts for [PySide6](examples/pyside_demo.py) and [pygame](examples/pygame_demo.py).
+
 ## Adapters
 
-| Toolkit | Snapshot | Live binding |
-|---------|----------|--------------|
-| Tkinter | `metrics_from_tk(root)` | `bind_tk(root, scope)` |
-| PySide6 / PySide2 / PyQt6 / PyQt5 | `metrics_from_qt(widget_or_screen)` | call in `resizeEvent` / `screenChanged` |
-| Kivy | `metrics_from_kivy(Window)` | `bind_kivy(scope)` |
-| pygame / pygame-ce | `metrics_from_pygame(surface)` | on `VIDEORESIZE` |
-| pyglet / arcade | `metrics_from_pyglet(window)` | on `on_resize` |
-| wxPython | `metrics_from_wx(frame)` | on `EVT_SIZE` / `EVT_DPI_CHANGED` |
-| Dear PyGui | `metrics_from_dearpygui()` | viewport resize callback |
-| Panda3D / Ursina | `metrics_from_panda3d(base)` | `window-event` |
-| Blender | `integrations.blender.metrics_from_region(region)` / `metrics_from_render(scene)` | `RegionScopes().get(region)` |
-| Anything else | `metrics_from_pixels(w_px, h_px, density)` | — |
+`follow(window)` finds the toolkit of the window and keeps the sizes equal to it: resizes, rotation, another monitor and
+another scale. The app never passes a size. Give it a scope for a second window: `follow(window, scope)`.
+
+| Toolkit | Follow the window | One snapshot |
+|---------|-------------------|--------------|
+| Tkinter | `follow(root)` | `metrics_from_tk(root)` |
+| PySide6 / PySide2 / PyQt6 / PyQt5 | `follow(widget_or_window)` | `metrics_from_qt(widget_or_screen)` |
+| Kivy | `follow(Window)` | `metrics_from_kivy(Window)` |
+| pygame / pygame-ce | `frame = follow()`, then `frame()` in each frame | `metrics_from_pygame(surface)` |
+| pyglet / arcade | `follow(window)` | `metrics_from_pyglet(window)` |
+| wxPython | `follow(frame)` | `metrics_from_wx(frame)` |
+| Dear PyGui | `follow()` after `create_viewport` | `metrics_from_dearpygui()` |
+| Panda3D / Ursina | `follow(base)` | `metrics_from_panda3d(base)` |
+| Blender | `integrations.blender.RegionScopes().get(region)` | `metrics_from_region(region)` / `metrics_from_render(scene)` |
+| No window: images, PDF, servers, tests | — | `ad.update(width=1200, height=630)` or `metrics_from_pixels(w_px, h_px, density)` |
+
+To draw again when something changed, use `add_listener`:
+
+```python
+ad.add_listener(lambda metrics: relayout())
+```
 
 All adapters are duck-typed: importing `appdimens.integrations` never imports a GUI toolkit.
 
@@ -158,10 +183,11 @@ Same token names and the same math on every platform — [hub](https://github.co
 ## 🇧🇷 Resumo em português
 
 **AppDimens para Python** ajusta tamanhos (espaçamentos, fontes, ícones) ao tamanho da janela e à densidade da tela.
-Instale com `pip install appdimens`, troque `16` por `ad.sdp(16)` e `14` (texto) por `ad.ssp(14)`. Funciona com
+Instale com `pip install appdimens`, chame `follow(janela)` uma vez (os tamanhos passam a acompanhar a janela sozinhos), troque `16` por `ad.sdp(16)` e `14` (texto) por `ad.ssp(14)`. Funciona com
 Tkinter, Qt (PySide/PyQt), Kivy, pygame, pyglet, wxPython, Dear PyGui, Panda3D e **Blender** (add-on incluído, 2.80 →
 4.x, com painel, operador para ajustar textos à resolução de render e API para outros add-ons). Mesmos nomes e
-mesma matemática de toda a família AppDimens.
+mesma matemática de toda a família AppDimens. O aplicativo completo de exemplo é
+[`examples/gallery.py`](examples/gallery.py) e só precisa do Tkinter.
 
 ## Author
 

@@ -14,11 +14,11 @@ screens, recommended for desktop), `ft` fit / `fl` fill (games, canvases), `p` p
 `log`, `dg`, `pr`, `i`, `d`. Flags: `a` aspect ratio, `i` ignore multi-window. Inverters: `Ph Lh Pw Lw`.
 
 ## Steps
-1. **Build a snapshot from the toolkit** (never hard-code sizes):
-   Tk `metrics_from_tk/bind_tk`, Qt `metrics_from_qt(widget)` in `resizeEvent`, Kivy `bind_kivy`, pygame
-   `metrics_from_pygame(surface)` on `VIDEORESIZE`, pyglet `metrics_from_pyglet`, wx `metrics_from_wx`,
-   Blender `metrics_from_region` (UI) / `metrics_from_render` (output), else `metrics_from_pixels(w_px, h_px, density)`.
-2. **One `Dimens` scope per window** (`scope = ad.Dimens(m)`), or the module default (`ad.update(...)`, `ad.sdp`).
+1. **Follow the window** (never hard-code or pass its size): `from appdimens.integrations import follow`, then
+   `follow(window)` once for Tk, Qt, wx, pyglet/arcade, Kivy or the Panda3D `base`; `follow()` for Dear PyGui after
+   `create_viewport`; for pygame `frame = follow()` and `frame()` in each frame. Blender: `region_dimens(context.region)`
+   (UI) / `render_dimens(scene)` (output). Only without a window (images, PDF, tests): `ad.update(width=…, height=…)`.
+2. **One `Dimens` scope per window**: the module default (`ad.sdp`) for the main one, `follow(second, ad.Dimens())` for others.
 3. **Replace literals:** padding/margins → `sdp`; text → `ssp` (or `assp` on desktop/TV); toolkits that take
    physical pixels (pygame, Pillow, `blf`, wx on Windows) → the `Px` form (`sdpPx`, `sspPx`).
 4. **Re-layout on change:** `scope.add_listener(cb)`; updates that do not change the snapshot are ignored.
