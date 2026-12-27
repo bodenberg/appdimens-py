@@ -76,6 +76,9 @@ jobs:
         with: { python-version: "3.13" }
       - run: pip install pytest PySide6-Essentials PyQt6 PyQt5 pygame-ce pyglet kivy dearpygui panda3d wxPython
         if: runner.os == 'Windows'
+      - name: OpenGL without a video card (Mesa, which PyQt5 brings)
+        if: runner.os == 'Windows'
+        run: python -c "import os, shutil, sys, PyQt5; shutil.copy(os.path.join(PyQt5.__path__[0], 'Qt5', 'bin', 'opengl32sw.dll'), os.path.join(os.path.dirname(sys.executable), 'opengl32.dll'))"
       - run: python -m pytest -q tests/test_bind.py
         if: runner.os == 'Windows'
       - if: runner.os == 'Linux'

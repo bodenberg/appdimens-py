@@ -103,7 +103,8 @@ def two_monitors():
             {"name": name, "x": x, "y": 0, "width": 1600, "height": 1200, "logicalDpi": 96, "logicalBaseDpi": 96,
              "dpr": 1} for name, x in (("one", 0), ("two", 1600))]}, file)
     os.environ["QT_SCREEN_SCALE_FACTORS"] = "one=1;two=2"
-    os.environ["QT_QPA_PLATFORM"] = "offscreen:configfile=" + file.name.replace("\\", "/")
+    os.environ["QT_QPA_PLATFORM"] = "offscreen:configfile=" + os.path.basename(file.name)
+    os.chdir(os.path.dirname(file.name))  # Qt splits this text at ":", which a Windows path has
     from PySide6.QtWidgets import QApplication, QWidget
     import appdimens as ad
     from appdimens.integrations import follow
@@ -220,9 +221,9 @@ def dearpygui():
     dpg.setup_dearpygui()
     dpg.show_viewport()
 
-    def resize(w, h):
-        dpg.set_viewport_width(w)
-        dpg.set_viewport_height(h)
+    def resize(w, h):  # Dear PyGui counts the border of the window, and Windows has one
+        dpg.set_viewport_width(w + dpg.get_viewport_width() - dpg.get_viewport_client_width())
+        dpg.set_viewport_height(h + dpg.get_viewport_height() - dpg.get_viewport_client_height())
     check(ad.default_scope(), resize, dpg.render_dearpygui_frame, unbind)
     dpg.destroy_context()
 
