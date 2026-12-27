@@ -1,6 +1,6 @@
 """AppDimens core — constants, enums, immutable metrics snapshot and the factor kernel.
 
-Port of AppDimens Dynamic 3.2 (Android) / webdimens 3.2.1. Every formula and constant is
+Port of AppDimens Dynamic 3.3 (Android) / webdimens 3.3.0. Every formula and constant is
 identical to the rest of the family and is pinned by ``tests/golden.json`` (generated from
 the web reference implementation).
 
@@ -21,7 +21,7 @@ __all__ = [
     "logarithmic_scale_for", "variant_slot",
 ]
 
-VERSION = "3.2.0"
+VERSION = "3.3.0"
 
 # ── Canonical constants (DesignScaleConstants.kt) ────────────────────────────
 BASE_WIDTH_DP = 300.0

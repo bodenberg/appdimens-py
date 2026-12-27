@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "appdimens"
-version = "3.2.0"
+version = "3.3.0"
 description = "AppDimens for Python — responsive dp/sp scaling (sdp, ssp, asdp…) with the exact family math, for Tk, Qt, Kivy, pygame, pyglet, wx, Dear PyGui, Panda3D and Blender."
 readme = "README.md"
 license = {text = "Apache-2.0"}

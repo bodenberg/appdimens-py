@@ -5,7 +5,7 @@ description: Use for responsive sizing in Python apps and tools — Tkinter, PyS
 
 # appdimens (Python) — workflow
 
-**Library:** `appdimens` 3.2.0 (not on PyPI yet: `pip install git+https://github.com/bodenberg/appdimens-py`), pure Python 3.7+, zero deps. Same names and math as the whole AppDimens family.
+**Library:** `appdimens` 3.3.0 (`pip install appdimens`), pure Python 3.7+, zero deps. Same names and math as the whole AppDimens family.
 
 ## Core idea
 `sdp(16) = 16 × smallestSide / 300` logical units. `hdp`/`wdp` use height/width. `ssp` = text × user font scale;

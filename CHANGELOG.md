@@ -1,6 +1,6 @@
 # Changelog
 
-## Latest — in production (`main`)
+## 3.3.0 — not published yet
 
 - Sizes follow the window by themselves: `integrations.follow(window)`, and `bind_qt`, `bind_pygame`, `bind_pyglet`,
   `bind_wx`, `bind_dearpygui` and `bind_panda3d` beside the existing `bind_tk` and `bind_kivy`. Passing a size still works.
