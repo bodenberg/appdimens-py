@@ -5,7 +5,8 @@
 - Sizes follow the window by themselves: `integrations.follow(window)`, and `bind_qt`, `bind_pygame`, `bind_pyglet`,
   `bind_wx`, `bind_dearpygui` and `bind_panda3d` beside the existing `bind_tk` and `bind_kivy`. Passing a size still works.
 - Fixed: `metrics_from_tk` returned 1 × 1 before the window was on the screen, and `bind_tk` removed the `<Configure>`
-  handlers of the app when unbound in Python older than 3.13. `bind_kivy` now follows a change of density.
+  handlers of the app when unbound in Python older than 3.13. `bind_kivy` now follows a change of density,
+  and on Windows a size the app itself gives to `Window.size`.
 - `appdimens.custom`: custom scaling strategies, a port of `appdimens-dynamic` library-custom — factor
   lambdas (`custom_scale_strategy`), code/text formulas (`scaling_formula`), full configurations with
   rules per device / size / orientation / multi-window, the shared JSON document (`load_scaling_strategies`,

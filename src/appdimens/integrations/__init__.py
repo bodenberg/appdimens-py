@@ -152,11 +152,23 @@ def bind_kivy(scope, window=None):
     if window is None:
         from kivy.core.window import Window as window  # noqa: N813
 
+    from kivy.clock import Clock
     from kivy.metrics import Metrics
 
+    read = [None]
+
     def on_resize(*_a):
+        read[0] = (window.width, window.height)
         scope.set_metrics(metrics_from_kivy(window))
-    window.bind(on_resize=on_resize)
+
+    # On Windows, ``Window.size = ...`` sends on_resize while the window still has the old size, and does not send
+    # it again. The next frame is drawn with the new one.
+    late = Clock.create_trigger(on_resize)
+
+    def on_draw(*_a):
+        if (window.width, window.height) != read[0]:
+            late()
+    window.bind(on_resize=on_resize, on_draw=on_draw)
     # Kivy 1 has fixed metrics. Kivy 2 changes them when the window goes to another monitor.
     live = {n: on_resize for n in ("density", "fontscale")} if hasattr(Metrics, "fbind") else {}
     if live:
@@ -164,7 +176,8 @@ def bind_kivy(scope, window=None):
     on_resize()
 
     def unbind():
-        window.unbind(on_resize=on_resize)
+        window.unbind(on_resize=on_resize, on_draw=on_draw)
+        late.cancel()
         if live:
             Metrics.unbind(**live)
     return unbind

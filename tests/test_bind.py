@@ -230,7 +230,8 @@ def dearpygui():
 
 def panda3d():
     from panda3d.core import WindowProperties, loadPrcFileData
-    loadPrcFileData("", "window-type onscreen\nwin-size 300 533\naudio-library-name null")
+    # A machine without a video card draws in software, which Panda3D refuses unless told.
+    loadPrcFileData("", "window-type onscreen\nwin-size 300 533\naudio-library-name null\nframebuffer-hardware false")
     from direct.showbase.ShowBase import ShowBase
     import appdimens as ad
     from appdimens.integrations import follow
