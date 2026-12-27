@@ -88,6 +88,31 @@ jobs:
             libgtk-3-0 libnotify4 libsm6 libxtst6 libsdl2-2.0-0 libmtdev1
           pip install pytest PySide6-Essentials PyQt6 PyQt5 pygame-ce pyglet kivy dearpygui panda3d wxPython
           xvfb-run -a -s "-screen 0 1600x1200x24" python -m pytest -q tests/test_bind.py
+  # Opens the example apps for real: Tkinter, PySide6 and pygame.
+  examples:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    env:
+      APPDIMENS_EXAMPLES: "1"
+      QT_QPA_PLATFORM: offscreen
+      SDL_VIDEODRIVER: dummy
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install pytest PySide6-Essentials pygame-ce
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1
+          xvfb-run -a -s "-screen 0 1600x1200x24" python -m pytest -q tests/test_examples.py
+      - if: runner.os == 'Windows'
+        run: python -m pytest -q tests/test_examples.py
   blender-real:
     runs-on: ubuntu-latest
     timeout-minutes: 15

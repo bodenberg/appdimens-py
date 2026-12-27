@@ -59,6 +59,19 @@ win.add_listener(lambda m: relayout())   # called on every real change (no-op up
 
 A scope publishes one immutable tuple per update, so reads are lock-free and thread-safe.
 
+## Example app
+
+[`examples/gallery.py`](examples/gallery.py) shows the whole library on a screen you choose (this window, phone, tablet,
+TV, watch, split window), with any font size: a real screen, the 12 strategies, conditions, text, your own strategies
+(JSON, code and a formula you type), resize and physical units. It needs only Tkinter:
+
+```bash
+pip install appdimens
+python examples/gallery.py
+```
+
+`examples/` also has short starts for [PySide6](examples/pyside_demo.py) and [pygame](examples/pygame_demo.py).
+
 ## Adapters
 
 `follow(window)` finds the toolkit of the window and keeps the sizes equal to it: resizes, rotation, another monitor and
@@ -173,7 +186,8 @@ Same token names and the same math on every platform — [hub](https://github.co
 Instale com `pip install appdimens`, chame `follow(janela)` uma vez (os tamanhos passam a acompanhar a janela sozinhos), troque `16` por `ad.sdp(16)` e `14` (texto) por `ad.ssp(14)`. Funciona com
 Tkinter, Qt (PySide/PyQt), Kivy, pygame, pyglet, wxPython, Dear PyGui, Panda3D e **Blender** (add-on incluído, 2.80 →
 4.x, com painel, operador para ajustar textos à resolução de render e API para outros add-ons). Mesmos nomes e
-mesma matemática de toda a família AppDimens.
+mesma matemática de toda a família AppDimens. O aplicativo completo de exemplo é
+[`examples/gallery.py`](examples/gallery.py) e só precisa do Tkinter.
 
 ## Author
 
