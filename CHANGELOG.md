@@ -9,6 +9,8 @@
   Reproduces the cross-platform 540-case fixture.
 - `examples/gallery.py`: a complete example app in Tkinter, with every feature on a screen you choose. It replaces
   `tk_demo.py`. The PySide6 and pygame examples now follow later resizes and are opened by the tests.
+- **Fix:** formulas and JSON documents nested without end are refused with the normal error 
+  (more than 64 levels, or 300 operators in a formula). They raised `RecursionError`.
 
 ## 3.2.0 — first release
 

@@ -8,6 +8,7 @@ import sys
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "examples"))
+ROOTS = []  # keeps Tk alive to the end: PyPy crashes when it collects Tk before a StringVar, which still calls it
 REQUIRED = os.environ.get("APPDIMENS_EXAMPLES") == "1"
 
 
@@ -26,6 +27,7 @@ def app():
         if REQUIRED:
             raise
         pytest.skip(str(error))
+    ROOTS.append(root)
     from gallery import Gallery
     root.geometry("900x700")
     gallery = Gallery(root)
@@ -119,11 +121,14 @@ def test_pyside_demo():
     window = Window()
     window.show()
     qt.processEvents()
-    margin = window.layout().contentsMargins().left()
-    assert margin == int(16 * 360 / 300)
+    # The label can make the window wider than asked where the fonts are wide, so read the real size.
+    first = min(window.width(), window.height())
+    assert window.layout().contentsMargins().left() == int(16 * first / 300)
     window.resize(720, 800)
     qt.processEvents()
-    assert window.layout().contentsMargins().left() == int(16 * 720 / 300)
+    second = min(window.width(), window.height())
+    assert second > first
+    assert window.layout().contentsMargins().left() == int(16 * second / 300)
 
 
 def test_pygame_demo():
