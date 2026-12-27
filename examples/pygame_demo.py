@@ -2,12 +2,11 @@
 import pygame
 
 import appdimens as ad
-from appdimens.integrations import metrics_from_pygame
+from appdimens.integrations import bind_pygame
 
 
 def draw_hud(surface, hud):
     """Draws the health box and returns its rectangle."""
-    hud.set_metrics(metrics_from_pygame(surface))          # nothing happens when the size is the same
     surface.fill((14, 26, 43))
     pad = int(hud.ftsdp(16))                               # fit: never crops on ultrawide
     box = pygame.Rect(pad, pad, int(hud.ftsdp(120)), int(hud.ftsdp(36)))
@@ -22,8 +21,10 @@ def main():
     pygame.init()
     screen = pygame.display.set_mode((1280, 720), pygame.RESIZABLE)
     hud = ad.Dimens()
+    follow_window = bind_pygame(hud)
     clock = pygame.time.Clock()
     while not any(event.type == pygame.QUIT for event in pygame.event.get()):
+        follow_window()                                    # nothing happens when the size is the same
         draw_hud(screen, hud)
         pygame.display.flip()
         clock.tick(60)

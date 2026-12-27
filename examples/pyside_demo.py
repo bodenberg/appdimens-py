@@ -1,10 +1,10 @@
-"""PySide6: re-scale on resize and on moving to another monitor."""
+"""PySide6: sizes follow the window, also to another monitor."""
 import sys
 
 from PySide6.QtWidgets import QApplication, QLabel, QVBoxLayout, QWidget
 
 import appdimens as ad
-from appdimens.integrations import metrics_from_qt
+from appdimens.integrations import follow
 
 
 class Window(QWidget):
@@ -16,18 +16,7 @@ class Window(QWidget):
         layout.addWidget(self.label)
         self.scope.add_listener(self.relayout)
         self.resize(360, 640)
-
-    def showEvent(self, event):  # noqa: N802
-        super().showEvent(event)
-        self.windowHandle().screenChanged.connect(lambda _screen: self.update_scope())
-        self.update_scope()
-
-    def resizeEvent(self, event):  # noqa: N802
-        super().resizeEvent(event)
-        self.update_scope()
-
-    def update_scope(self):
-        self.scope.set_metrics(metrics_from_qt(self))
+        follow(self, self.scope)              # from here on, relayout runs at every change of the window
 
     def relayout(self, _metrics):
         s = self.scope  # Qt works in logical pixels, so no Px here

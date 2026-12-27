@@ -131,14 +131,21 @@ def test_pyside_demo():
     assert window.layout().contentsMargins().left() == int(16 * second / 300)
 
 
-def test_pygame_demo():
+def test_pygame_demo(monkeypatch):
+    monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
     pygame = need("pygame")
     from pygame_demo import draw_hud
     import appdimens as ad
+    from appdimens.integrations import bind_pygame
     pygame.init()
     hud = ad.Dimens()
-    small = draw_hud(pygame.Surface((1280, 720)), hud)
-    large = draw_hud(pygame.Surface((3840, 2160)), hud)
+    follow_window = bind_pygame(hud)
+
+    def draw(*size):
+        window = pygame.display.set_mode(size, pygame.RESIZABLE)
+        assert follow_window()
+        return draw_hud(window, hud)
+    small, large = draw(1280, 720), draw(3840, 2160)
     assert large.width == pytest.approx(small.width * 3, abs=3)
-    assert draw_hud(pygame.Surface((3440, 720)), hud).height == small.height  # ultrawide: the height decides
+    assert draw(3440, 720).height == small.height  # ultrawide: the height decides
     pygame.quit()
