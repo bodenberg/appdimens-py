@@ -4,7 +4,7 @@
 
 **Write `16` once. AppDimens makes it the right size on laptops, 4K monitors, ultrawides, tablets, TVs — and in Blender.**
 
-[![Release](https://img.shields.io/badge/release-3.2.0-1d4ed8.svg)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-3.3.0-1d4ed8.svg)](CHANGELOG.md)
 [![Python](https://img.shields.io/badge/python-3.7%2B%20%7C%20PyPy-15803d.svg)](pyproject.toml)
 [![Blender](https://img.shields.io/badge/Blender-2.80%20%E2%86%92%204.x-f59e0b.svg)](docs/BLENDER.md)
 [![License](https://img.shields.io/badge/license-Apache%202.0-15803d.svg)](LICENSE)
@@ -20,10 +20,8 @@ Part of the [AppDimens family](https://github.com/bodenberg/appdimens) — same 
 ## Install
 
 ```bash
-pip install git+https://github.com/bodenberg/appdimens-py
+pip install appdimens
 ```
-
-(The package is not on PyPI yet; after the first release, `pip install appdimens` is enough.)
 
 Zero dependencies, pure Python, CPython 3.7+ (the oldest Python shipped by Blender 2.8x) and PyPy.
 
@@ -68,7 +66,7 @@ TV, watch, split window), with any font size: a real screen, the 12 strategies, 
 (JSON, code and a formula you type), resize and physical units. It needs only Tkinter:
 
 ```bash
-pip install git+https://github.com/bodenberg/appdimens-py
+pip install appdimens
 python examples/gallery.py
 ```
 
@@ -105,7 +103,7 @@ All adapters are duck-typed: importing `appdimens.integrations` never imports a 
 `blender/appdimens_blender` is an add-on (Blender 2.80+) and Extension (4.2+). Build the zip with the library vendored:
 
 ```bash
-python scripts/build_blender_addon.py   # → dist/appdimens_blender-3.2.0.zip
+python scripts/build_blender_addon.py   # → dist/appdimens_blender-3.3.0.zip
 ```
 
 It adds a **Sidebar ▸ AppDimens** panel (live calculator, render-relative values, **Fit Text to Render** operator
@@ -189,7 +187,7 @@ Same token names and the same math on every platform — [hub](https://github.co
 ## 🇧🇷 Resumo em português
 
 **AppDimens para Python** ajusta tamanhos (espaçamentos, fontes, ícones) ao tamanho da janela e à densidade da tela.
-Instale com `pip install git+https://github.com/bodenberg/appdimens-py` (ainda não está no PyPI), chame `follow(janela)` uma vez (os tamanhos passam a acompanhar a janela sozinhos), troque `16` por `ad.sdp(16)` e `14` (texto) por `ad.ssp(14)`. Funciona com
+Instale com `pip install appdimens`, chame `follow(janela)` uma vez (os tamanhos passam a acompanhar a janela sozinhos), troque `16` por `ad.sdp(16)` e `14` (texto) por `ad.ssp(14)`. Funciona com
 Tkinter, Qt (PySide/PyQt), Kivy, pygame, pyglet, wxPython, Dear PyGui, Panda3D e **Blender** (add-on incluído, 2.80 →
 4.x, com painel, operador para ajustar textos à resolução de render e API para outros add-ons). Mesmos nomes e
 mesma matemática de toda a família AppDimens. O aplicativo completo de exemplo é

@@ -5,7 +5,7 @@ Supported: Blender **2.80 → 4.1** as a legacy add-on (`bl_info`) and **4.2+** 
 
 ## Install
 
-1. `python scripts/build_blender_addon.py` → `dist/appdimens_blender-3.2.0.zip` (library vendored in `vendor/`).
+1. `python scripts/build_blender_addon.py` → `dist/appdimens_blender-3.3.0.zip` (library vendored in `vendor/`).
 2. Blender ▸ *Edit ▸ Preferences ▸ Add-ons ▸ Install…* (4.2+: *Get Extensions ▸ ⌄ ▸ Install from Disk*).
 3. Enable **AppDimens**. The panel lives in *3D Viewport ▸ Sidebar (N) ▸ AppDimens*.
 
