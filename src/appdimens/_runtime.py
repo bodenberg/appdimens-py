@@ -120,10 +120,7 @@ class Dimens(object):
 
     def update(self, **changes):
         """``scope.update(width=1280, height=720)`` — keeps the other inputs."""
-        cur = self.metrics
-        if "orientation" not in changes and ("width" in changes or "height" in changes):
-            changes["orientation"] = None
-        return self.set_metrics(cur.replace(**changes))
+        return self.set_metrics(self.metrics.replace(**changes))
 
     def add_listener(self, callback):
         """``callback(metrics)`` after every change. Returns a function that removes it."""

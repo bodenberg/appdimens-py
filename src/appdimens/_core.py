@@ -184,7 +184,7 @@ class DimenMetrics(object):
         "ui_mode", "multi_window", "is_landscape", "is_portrait", "min_dim", "max_dim",
         "scale", "log_normalized_ar", "default_ar_multiplier", "default_scaled_ar_multiplier",
         "power_scale", "interpolated_scale", "diagonal_scale", "perimeter_scale",
-        "logarithmic_scale", "_tables",
+        "logarithmic_scale", "_tables", "_given",
     )
 
     def __init__(self, width=BASE_WIDTH_DP, height=BASE_HEIGHT_DP, density=1.0, font_scale=1.0,
@@ -193,6 +193,8 @@ class DimenMetrics(object):
         w = _non_negative(width)
         h = _non_negative(height)
         s = object.__setattr__
+        # What the caller gave, as opposed to what is derived below: replace() must carry it over.
+        s(self, "_given", (smallest_width, orientation, dpi))
         s(self, "width", w)
         s(self, "height", h)
         mn = min(w, h)
@@ -251,10 +253,17 @@ class DimenMetrics(object):
                 self.dpi, self.orientation, self.ui_mode, self.multi_window)
 
     def replace(self, **changes):
-        """Copy with some inputs changed (``m.replace(width=1024)``)."""
+        """Copy with some inputs changed (``m.replace(width=1024)``).
+
+        A ``smallest_width`` or ``dpi`` given earlier stays; one that was derived is derived again.
+        A new width or height decides the orientation again, unless it is given too.
+        """
+        smallest_width, orientation, dpi = self._given
+        if "width" in changes or "height" in changes:
+            orientation = None
         kw = dict(width=self.width, height=self.height, density=self.density,
-                  font_scale=self.font_scale, smallest_width=None, orientation=None,
-                  ui_mode=self.ui_mode, multi_window=self.multi_window, dpi=None)
+                  font_scale=self.font_scale, smallest_width=smallest_width, orientation=orientation,
+                  ui_mode=self.ui_mode, multi_window=self.multi_window, dpi=dpi)
         kw.update(changes)
         return DimenMetrics(**kw)
 
